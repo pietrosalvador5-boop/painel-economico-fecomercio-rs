@@ -343,12 +343,20 @@ html, body { background: linear-gradient(180deg, #004B8B 0%, #003563 100%) fixed
 
   <section class="pe-sec" id="sec-pib">
     <h2 class="pe-h2">PIB</h2>
-    <div class="pe-card">
-      <h3>PIB: taxa acumulada em quatro trimestres (%)</h3>
-      <p class="pe-note">Crescimento dos últimos quatro trimestres contra os quatro trimestres anteriores. Brasil: IBGE (Contas
-        Nacionais Trimestrais). RS: estimativa do Departamento de Economia e Estatística (DEE/SPGG-RS).</p>
-      <div class="pe-legend" id="lg-pib4"></div>
-      <div class="pe-chart" id="ch-pib4" data-source="pib"></div>
+    <h2 class="pe-h2">PIB: taxa acumulada em quatro trimestres (%)</h2>
+    <p class="pe-note">Crescimento dos últimos quatro trimestres contra os quatro trimestres anteriores. Brasil: IBGE (Contas
+      Nacionais Trimestrais). RS: estimativa do Departamento de Economia e Estatística (DEE/SPGG-RS).</p>
+    <div class="pe-grid">
+      <div class="pe-card">
+        <h3>Brasil</h3>
+        <div class="pe-legend" id="lg-pib4-br"></div>
+        <div class="pe-chart" id="ch-pib4-br" data-source="pib"></div>
+      </div>
+      <div class="pe-card">
+        <h3>Rio Grande do Sul</h3>
+        <div class="pe-legend" id="lg-pib4-rs"></div>
+        <div class="pe-chart" id="ch-pib4-rs" data-source="pib_rs"></div>
+      </div>
     </div>
     <div class="pe-grid">
       <div class="pe-card">
@@ -786,18 +794,20 @@ function desenha() {
   }
 
   // PIB
-  const elP = document.getElementById('ch-pib'), elP4 = document.getElementById('ch-pib4');
-  if (estadoOk(['pib'], [elP, elP4])) {
+  const elP = document.getElementById('ch-pib'), elP4B = document.getElementById('ch-pib4-br'), elP4R = document.getElementById('ch-pib4-rs');
+  if (estadoOk(['pib'], [elP, elP4B, elP4R])) {
     const rows = dash.data('pib').data, max = d3.max(rows, r => parseD(r.data)), cut = corte(max);
     const pts = rows.map(r => ({ d: parseD(r.data), v: num(r.var_tri_sa), aa: num(r.var_interanual), a4: num(r.var_acum_4t) }))
       .filter(p => p.d >= cut && isFinite(p.v));
     const rowsRS = dash.data('pib_rs').data || [];
     const ptsRS = rowsRS.map(r => ({ d: parseD(r.data), v: num(r.var_tri_sa), aa: num(r.var_interanual), a4: num(r.var_acum_4t) }))
       .filter(p => p.d >= cut && isFinite(p.v));
-    const s4 = [{ nome: 'Brasil (IBGE)', curto: 'Brasil', cor: C[0], pontos: pts.filter(p => isFinite(p.a4)).map(p => ({ d: p.d, v: p.a4 })) },
-                { nome: 'RS (estimativa do DEE)', curto: 'RS', cor: C[1], pontos: ptsRS.filter(p => isFinite(p.a4)).map(p => ({ d: p.d, v: p.a4 })) }];
-    legenda(document.getElementById('lg-pib4'), s4);
-    grafLinhas(elP4, s4, { zero: true, sufixo: '%', titulo: triTxt });
+    const s4B = [{ nome: 'IBGE', curto: 'Brasil', cor: C[0], pontos: pts.filter(p => isFinite(p.a4)).map(p => ({ d: p.d, v: p.a4 })) }];
+    const s4R = [{ nome: 'Estimativa do DEE', curto: 'RS', cor: C[1], pontos: ptsRS.filter(p => isFinite(p.a4)).map(p => ({ d: p.d, v: p.a4 })) }];
+    legenda(document.getElementById('lg-pib4-br'), s4B);
+    grafLinhas(elP4B, s4B, { zero: true, sufixo: '%', titulo: triTxt });
+    legenda(document.getElementById('lg-pib4-rs'), s4R);
+    grafLinhas(elP4R, s4R, { zero: true, sufixo: '%', titulo: triTxt });
     const linhasPib = (p) => [
       { nome: 'Contra o trimestre anterior', valor: sinal(p.v, f1) + '%' },
       { nome: 'Contra o mesmo trimestre de 1 ano antes', valor: sinal(p.aa, f1) + '%' },
